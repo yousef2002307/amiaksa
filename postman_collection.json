@@ -1,0 +1,578 @@
+{
+  "info": {
+    "_postman_id": "a7e9b2f1-5c4d-4e8a-9b3e-1f6d7c8a9b01",
+    "name": "Amiaksa Freelance Marketplace & Escrow API",
+    "description": "Complete Postman collection for all 21 API endpoints. Includes pre-configured seeded demo tokens, automatic collection variable chaining (job_id, proposal_id, contract_id, milestone_id, payment_reference, dispute_id), and automatic HMAC-SHA256 signing for /api/webhooks/payments.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "client_token", "value": "client-demo-token" },
+    { "key": "freelancer_token", "value": "freelancer-demo-token" },
+    { "key": "admin_token", "value": "admin-demo-token" },
+    { "key": "webhook_secret", "value": "local-dev-webhook-secret" },
+    { "key": "job_id", "value": "2" },
+    { "key": "proposal_id", "value": "3" },
+    { "key": "contract_id", "value": "1" },
+    { "key": "milestone_id", "value": "1" },
+    { "key": "payment_reference", "value": "" },
+    { "key": "dispute_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. System & Wallet",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/health",
+              "host": ["{{base_url}}"],
+              "path": ["api", "health"]
+            }
+          }
+        },
+        {
+          "name": "Current User Profile (Client)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{client_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "me"]
+            }
+          }
+        },
+        {
+          "name": "Wallet Balance (Client / Freelancer / Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/wallet",
+              "host": ["{{base_url}}"],
+              "path": ["api", "wallet"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Jobs & Proposals",
+      "item": [
+        {
+          "name": "List Open Jobs",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{freelancer_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/jobs",
+              "host": ["{{base_url}}"],
+              "path": ["api", "jobs"]
+            }
+          }
+        },
+        {
+          "name": "Create Job Posting (Client)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.data && json.data.id) {",
+                  "    pm.collectionVariables.set('job_id', String(json.data.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{client_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Payment Reconciliation Microservice\",\n  \"description\": \"Build an automated reconciliation pipeline for SAR escrow payouts.\",\n  \"budget_halalas\": 200000\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/jobs",
+              "host": ["{{base_url}}"],
+              "path": ["api", "jobs"]
+            }
+          }
+        },
+        {
+          "name": "Show Job Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{client_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/jobs/{{job_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "jobs", "{{job_id}}"]
+            }
+          }
+        },
+        {
+          "name": "List Job Proposals (Job Client / Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{client_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/jobs/{{job_id}}/proposals",
+              "host": ["{{base_url}}"],
+              "path": ["api", "jobs", "{{job_id}}", "proposals"]
+            }
+          }
+        },
+        {
+          "name": "Submit Proposal (Freelancer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.data && json.data.id) {",
+                  "    pm.collectionVariables.set('proposal_id', String(json.data.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{freelancer_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price_halalas\": 200000,\n  \"delivery_days\": 10,\n  \"cover_letter\": \"Experienced Laravel and MySQL engineer ready to build this cleanly.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/jobs/{{job_id}}/proposals",
+              "host": ["{{base_url}}"],
+              "path": ["api", "jobs", "{{job_id}}", "proposals"]
+            }
+          }
+        },
+        {
+          "name": "Accept Proposal & Create Milestones (Client)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.data && json.data.id) {",
+                  "    pm.collectionVariables.set('contract_id', String(json.data.id));",
+                  "    if (Array.isArray(json.data.milestones) && json.data.milestones.length > 0) {",
+                  "        pm.collectionVariables.set('milestone_id', String(json.data.milestones[0].id));",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{client_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"milestones\": [\n    {\n      \"title\": \"Milestone 1: Architecture & Schema\",\n      \"description\": \"Core migrations and double-entry ledger\",\n      \"amount_halalas\": 100000\n    },\n    {\n      \"title\": \"Milestone 2: Endpoints & Tests\",\n      \"description\": \"Complete API and automated test suite\",\n      \"amount_halalas\": 100000\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/proposals/{{proposal_id}}/accept",
+              "host": ["{{base_url}}"],
+              "path": ["api", "proposals", "{{proposal_id}}", "accept"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Contracts",
+      "item": [
+        {
+          "name": "List My Contracts",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{client_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/contracts",
+              "host": ["{{base_url}}"],
+              "path": ["api", "contracts"]
+            }
+          }
+        },
+        {
+          "name": "Show Contract Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{client_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/contracts/{{contract_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "contracts", "{{contract_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Milestones, Gateway Webhook & Escrow",
+      "item": [
+        {
+          "name": "Fund Milestone (Client + Idempotency-Key)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.payment_intent && json.payment_intent.payment_reference) {",
+                  "    pm.collectionVariables.set('payment_reference', json.payment_intent.payment_reference);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{client_token}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/milestones/{{milestone_id}}/fund",
+              "host": ["{{base_url}}"],
+              "path": ["api", "milestones", "{{milestone_id}}", "fund"]
+            }
+          }
+        },
+        {
+          "name": "Payment Gateway Webhook (Succeeded - Auto-Signed)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const payloadObj = {",
+                  "    payment_reference: pm.collectionVariables.get('payment_reference'),",
+                  "    status: 'succeeded'",
+                  "};",
+                  "const rawBody = JSON.stringify(payloadObj);",
+                  "const secret = pm.collectionVariables.get('webhook_secret');",
+                  "const signature = CryptoJS.HmacSHA256(rawBody, secret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.body.update(rawBody);",
+                  "pm.request.headers.upsert({ key: 'X-Webhook-Signature', value: signature });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Webhook-Signature", "value": "" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"payment_reference\":\"{{payment_reference}}\",\"status\":\"succeeded\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/webhooks/payments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "webhooks", "payments"]
+            }
+          }
+        },
+        {
+          "name": "Payment Gateway Webhook (Failed - Auto-Signed)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const payloadObj = {",
+                  "    payment_reference: pm.collectionVariables.get('payment_reference'),",
+                  "    status: 'failed'",
+                  "};",
+                  "const rawBody = JSON.stringify(payloadObj);",
+                  "const secret = pm.collectionVariables.get('webhook_secret');",
+                  "const signature = CryptoJS.HmacSHA256(rawBody, secret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.body.update(rawBody);",
+                  "pm.request.headers.upsert({ key: 'X-Webhook-Signature', value: signature });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Webhook-Signature", "value": "" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"payment_reference\":\"{{payment_reference}}\",\"status\":\"failed\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/webhooks/payments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "webhooks", "payments"]
+            }
+          }
+        },
+        {
+          "name": "Submit Milestone Deliverable (Freelancer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{freelancer_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deliverable_notes\": \"Completed deliverable pushed and documented.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/milestones/{{milestone_id}}/submit",
+              "host": ["{{base_url}}"],
+              "path": ["api", "milestones", "{{milestone_id}}", "submit"]
+            }
+          }
+        },
+        {
+          "name": "Request Changes on Milestone (Client)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{client_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Please include unit test coverage for edge rounding cases.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/milestones/{{milestone_id}}/request-changes",
+              "host": ["{{base_url}}"],
+              "path": ["api", "milestones", "{{milestone_id}}", "request-changes"]
+            }
+          }
+        },
+        {
+          "name": "Approve Milestone & Release Escrow (Client + Idempotency-Key)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{client_token}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/milestones/{{milestone_id}}/approve",
+              "host": ["{{base_url}}"],
+              "path": ["api", "milestones", "{{milestone_id}}", "approve"]
+            }
+          }
+        },
+        {
+          "name": "Open Dispute on Milestone (Client / Freelancer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.data && json.data.id) {",
+                  "    pm.collectionVariables.set('dispute_id', String(json.data.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{client_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Deliverable is missing core acceptance criteria.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/milestones/{{milestone_id}}/dispute",
+              "host": ["{{base_url}}"],
+              "path": ["api", "milestones", "{{milestone_id}}", "dispute"]
+            }
+          }
+        },
+        {
+          "name": "List Milestone Audit Trail",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{client_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/milestones/{{milestone_id}}/audits",
+              "host": ["{{base_url}}"],
+              "path": ["api", "milestones", "{{milestone_id}}", "audits"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Disputes (Admin)",
+      "item": [
+        {
+          "name": "List All Disputes (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/disputes",
+              "host": ["{{base_url}}"],
+              "path": ["api", "disputes"]
+            }
+          }
+        },
+        {
+          "name": "Show Dispute Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/disputes/{{dispute_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "disputes", "{{dispute_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Resolve Dispute - Split (Admin + Idempotency-Key)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolution\": \"split\",\n  \"client_percent\": 60,\n  \"freelancer_percent\": 40,\n  \"notes\": \"Fair 60/40 split based on partial delivery.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/disputes/{{dispute_id}}/resolve",
+              "host": ["{{base_url}}"],
+              "path": ["api", "disputes", "{{dispute_id}}", "resolve"]
+            }
+          }
+        },
+        {
+          "name": "Resolve Dispute - Full Release (Admin + Idempotency-Key)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolution\": \"release\",\n  \"notes\": \"Deliverable satisfies requirements; releasing minus 10% platform fee.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/disputes/{{dispute_id}}/resolve",
+              "host": ["{{base_url}}"],
+              "path": ["api", "disputes", "{{dispute_id}}", "resolve"]
+            }
+          }
+        },
+        {
+          "name": "Resolve Dispute - Full Refund (Admin + Idempotency-Key)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolution\": \"refund\",\n  \"notes\": \"Work not delivered; issuing full refund to client wallet.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/disputes/{{dispute_id}}/resolve",
+              "host": ["{{base_url}}"],
+              "path": ["api", "disputes", "{{dispute_id}}", "resolve"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
