@@ -2,11 +2,12 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Milestone;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * @mixin \App\Models\Milestone
+ * @mixin Milestone
  */
 class MilestoneResource extends JsonResource
 {

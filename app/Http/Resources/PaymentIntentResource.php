@@ -2,11 +2,12 @@
 
 namespace App\Http\Resources;
 
+use App\Models\PaymentIntent;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * @mixin \App\Models\PaymentIntent
+ * @mixin PaymentIntent
  */
 class PaymentIntentResource extends JsonResource
 {

@@ -86,7 +86,7 @@ class IdempotencyMiddleware
     private function buildExistingResponse(IdempotencyKey $existing, string $requestHash): Response
     {
         if (! hash_equals($existing->request_hash, $requestHash)) {
-            throw new IdempotencyConflictException();
+            throw new IdempotencyConflictException;
         }
 
         if ($existing->response_status === null) {

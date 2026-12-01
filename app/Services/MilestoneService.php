@@ -8,6 +8,7 @@ use App\Enums\PaymentIntentStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Dispute;
 use App\Models\Milestone;
+use App\Models\MilestoneAudit;
 use App\Models\PaymentIntent;
 use App\Models\User;
 use App\Repositories\ContractRepository;
@@ -264,7 +265,7 @@ class MilestoneService
     }
 
     /**
-     * @return Collection<int, \App\Models\MilestoneAudit>
+     * @return Collection<int, MilestoneAudit>
      */
     public function getAudits(Milestone $milestone): Collection
     {

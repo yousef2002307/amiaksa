@@ -39,8 +39,13 @@
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan key:generate",
             "@php artisan migrate --force",
-            "npm install --ignore-scripts",
-            "npm run build"
+            "@php artisan db:seed --force"
+        ],
+        "serve": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php artisan migrate --force",
+            "@php artisan db:seed --force",
+            "@php artisan serve"
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",

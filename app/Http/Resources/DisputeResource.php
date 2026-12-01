@@ -2,11 +2,12 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Dispute;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * @mixin \App\Models\Dispute
+ * @mixin Dispute
  */
 class DisputeResource extends JsonResource
 {
