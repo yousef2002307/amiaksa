@@ -204,4 +204,4 @@ Where the assessment brief was silent, the following assumptions were made and d
 
 ## Actual Hours Spent
 
-- **Hours spent:** `[Fill in actual hours before submission]`
+- **Hours spent:** `4 Hours`
